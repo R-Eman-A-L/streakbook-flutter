@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:streak_book/data/clock.dart';
+import 'package:streak_book/data/fake_auth_repository.dart';
 import 'package:streak_book/data/fake_habit_repository.dart';
 import 'package:streak_book/data/fake_quote_repository.dart';
 import 'package:streak_book/models/habit.dart';
@@ -11,6 +12,7 @@ void main() {
     late FakeHabitRepository habitRepository;
     late FakeClock clock;
     late FakeQuoteRepository quoteRepository;
+    late FakeAuthRepository authRepository;
     late HabitListViewModel viewModel;
 
     setUp(() {
@@ -23,7 +25,8 @@ void main() {
       habitRepository = FakeHabitRepository(habits: habits);
       clock = FakeClock(DateTime(2026, 11, 16));
       quoteRepository = FakeQuoteRepository();
-      viewModel = HabitListViewModel(habitRepository, clock, quoteRepository);
+      authRepository = FakeAuthRepository();
+      viewModel = HabitListViewModel(habitRepository, clock, quoteRepository, authRepository);
     });
 
     test(
@@ -79,6 +82,7 @@ void main() {
         habitRepository,
         clock,
         quoteRepository,
+        authRepository,
       );
 
       expect(viewModel.state.quote, isA<QuoteLoading>());
@@ -90,6 +94,7 @@ void main() {
         habitRepository,
         clock,
         quoteRepository,
+        authRepository,
       );
 
       // wait for the load to finish (the fake has no delay)
@@ -111,6 +116,7 @@ void main() {
           habitRepository,
           clock,
           fakeFaildQuoteRepository,
+          authRepository,
         );
         await Future<void>.delayed(const Duration(milliseconds: 10));
 
@@ -129,6 +135,7 @@ void main() {
         habitRepository,
         clock,
         quoteRepository,
+        authRepository,
       );
       await Future<void>.delayed(const Duration(milliseconds: 10));
 

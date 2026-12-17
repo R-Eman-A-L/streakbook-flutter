@@ -6,8 +6,13 @@ import 'package:streak_book/ui/habit_list/quote_card.dart';
 
 class HabitListScreen extends ConsumerStatefulWidget {
   final void Function(int id) onOpenHabit;
+  final VoidCallback onSignedOut;
 
-  const HabitListScreen({super.key, required this.onOpenHabit});
+  const HabitListScreen({
+    super.key,
+    required this.onOpenHabit,
+    required this.onSignedOut,
+  });
 
   @override
   ConsumerState<HabitListScreen> createState() => _HabitListScreenState();
@@ -24,6 +29,7 @@ class _HabitListScreenState extends ConsumerState<HabitListScreen> {
       ref.read(habitRepositoryProvider),
       ref.read(clockProvider),
       ref.read(quoteRepositoryProvider),
+      ref.read(authRepositoryProvider),
     );
   }
 
@@ -37,7 +43,19 @@ class _HabitListScreenState extends ConsumerState<HabitListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('StreakBook')),
+      appBar: AppBar(
+        title: const Text('StreakBook'),
+        actions: [
+          TextButton(
+            onPressed: () async {
+              await _viewModel.onSignOut();
+              if (!mounted) return;
+              widget.onSignedOut();
+            },
+            child: const Text('Sign out'),
+          ),
+        ],
+      ),
       body: ListenableBuilder(
         listenable: _viewModel,
         builder: (context, _) {

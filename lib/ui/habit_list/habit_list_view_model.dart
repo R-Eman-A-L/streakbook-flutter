@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:streak_book/data/auth_repository.dart';
 import 'package:streak_book/data/clock.dart';
 import 'package:streak_book/data/habit_repository.dart';
 import 'package:streak_book/data/quote_repository.dart';
@@ -6,7 +7,12 @@ import 'package:streak_book/models/quote_state.dart';
 import 'package:streak_book/ui/habit_list/habit_list_ui_state.dart';
 
 class HabitListViewModel extends ChangeNotifier {
-  HabitListViewModel(this._repository, this._clock, this._quoteRepository) {
+  HabitListViewModel(
+    this._repository,
+    this._clock,
+    this._quoteRepository,
+    this._authRepository,
+  ) {
     _refresh();
     _loadQuote();
   }
@@ -14,6 +20,7 @@ class HabitListViewModel extends ChangeNotifier {
   final HabitRepository _repository;
   final Clock _clock;
   final QuoteRepository _quoteRepository;
+  final AuthRepository _authRepository;
 
   HabitListUiState _state = const HabitListUiState();
   HabitListUiState get state => _state;
@@ -26,7 +33,7 @@ class HabitListViewModel extends ChangeNotifier {
         .map((h) => h.id)
         .toSet();
     final doneCount = doneTodayIds.length;
-    _state =HabitListUiState(
+    _state = HabitListUiState(
       habits: habits,
       doneCount: doneCount,
       doneTodayIds: doneTodayIds,
@@ -75,6 +82,8 @@ class HabitListViewModel extends ChangeNotifier {
     _refresh();
     return true;
   }
+
+  Future<void> onSignOut() => _authRepository.signOut();
 
   void onTextChanged() {
     if (_state.error == null) return;
